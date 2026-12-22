@@ -1,0 +1,5 @@
+KPI_Code,KPI_Name_VI,KPI_Name_EN,Formula_Standard,Unit,Good_Direction,Target_Sample,Notes
+OTIF,Tỷ lệ giao hàng đúng hạn và đủ số lượng,On-Time In-Full,(Số đơn giao đúng hạn & đủ SL / Tổng số đơn) * 100,%,Higher is better,>= 98%,Áp dụng cho theo dõi tiến độ giao hàng
+NG_RATE,Tỷ lệ hàng lỗi,Defect / NG Rate,(Số lượng NG / Tổng sản lượng kiểm tra) * 100,%,Lower is better,<= 0.5%,Phân loại theo mã lỗi nếu vượt ngưỡng
+LEAD_TIME,Thời gian xử lý đơn hàng,Order Lead Time,Ngày hoàn thành - Ngày nhận yêu cầu,Ngày,Lower is better,<= 3 ngày,Tính theo ngày làm việc
+BACKLOG,Số đầu việc tồn đọng,Open Backlog Count,COUNTIFS(Status,"<>Done"),Items,Lower is better,0 quá hạn,Cần lọc riêng mục quá hạn (Overdue)
