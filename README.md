@@ -73,5 +73,6 @@ flowchart TD
 ## 4. Lịch sử phiên bản (Releases / Tags)
 
 - `v0.1-scaffold`: Khởi tạo toàn bộ khung kiến trúc Orchestrator + 5 Sub-agents, 17 Skills và bộ Knowledge Templates mẫu.
-- `v0.2-automation-s3-s4`: Bổ sung tầng tự động hóa **Tools (Outlook Draft, Teams, MS Planner)** và **Triggers (Mail tiếng Nhật tự động + Nhắc báo cáo tuần chiều Thứ 6)** cho S3 & S4 kèm quy tắc xác nhận an toàn (Human-in-the-loop).
+- `v0.2-automation-s3-s4`: Bổ sung tầng tự động hóa **Tools (Outlook Draft, Teams, MS Planner)** và **Triggers** cho S3 & S4 kèm quy tắc xác nhận an toàn (Human-in-the-loop).
+- `v0.3-end-user-first`: Tuyệt đối hóa cho **End User** — gỡ bỏ `Triggers` chạy bằng tài khoản Maker trên bản dùng chung, ép 100% `Tools` dùng `End user credentials`.
 

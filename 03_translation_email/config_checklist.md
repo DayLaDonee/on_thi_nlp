@@ -7,7 +7,7 @@
 | **Model** | `Auto` | |
 | **Instructions** | Copy từ `03_translation_email/instructions.md` | |
 | **Skills (+)** | Thêm 3 skill trong `03_translation_email/skills/` | `glossary-translate`, `business-email-draft`, `doc-executive-summary` |
-| **Tools (+)** | Gắn 2 tool trong `03_translation_email/tools/` | `Create Outlook Draft Email` (`End user credentials`) • `Send Translation Summary to Teams` |
-| **Triggers (+)** | *(Tùy chọn - chạy ngầm)* Gắn trigger trong `03_translation_email/triggers/` | `When a new email arrives (V3)` lọc riêng thư mục Outlook `AI-Translate-JP` |
+| **Tools (+)** | Gắn 2 tool trong `03_translation_email/tools/` | **Tất cả đặt `End user credentials`:** `Create Outlook Draft Email` • `Send Translation Summary to Teams` |
+| **Triggers (+)** | **XÓA / ĐỂ TRỐNG** *(trên bản dùng chung)* | Trigger trong Copilot Studio luôn chạy bằng tài khoản Maker, không cá nhân hóa cho từng End User được |
 | **Knowledge (+)** | Upload `denso_glossary_template.csv` và `email_templates_vi_ja_en.md` (cập nhật thuật ngữ & mẫu email thật của DENSO) | Nên **tắt `Search all websites`** để AI bám chặt Glossary nội bộ |
 | **Memory** | `Off` | |
