@@ -49,8 +49,8 @@ flowchart TD
 | `00_orchestrator/` | **Parent Agent** — điều phối yêu cầu đến đúng Sub-agent |
 | `01_data_excel/` | **S1** — Công thức Excel, làm sạch dữ liệu, đọc KPI |
 | `02_it_helpdesk/` | **S2** — Hỗ trợ xử lý lỗi IT văn phòng & tạo nháp ticket |
-| `03_translation_email/` | **S3** — Dịch thuật VI–JA–EN bám Glossary DENSO, soạn email & tóm tắt tài liệu |
-| `04_meeting_reporting/` | **S4** — Viết biên bản họp, trích xuất Action Items & soạn báo cáo tuần |
+| `03_translation_email/` | **S3** — Dịch VI–JA–EN, email, tóm tắt + **Tools (Outlook Draft, Teams) & Trigger mail Nhật** |
+| `04_meeting_reporting/` | **S4** — Biên bản họp, Action Items, báo cáo tuần + **Tools (Planner, Teams, Outlook Draft) & Trigger chiều T6** |
 | `05_kaizen_a3/` | **S5** — Phân tích 5W1H/PDCA, nháp báo cáo A3 & viết SOP văn phòng |
 
 ---
@@ -62,6 +62,7 @@ flowchart TD
    - Copy `instructions.md` dán vào ô **Instructions** (hoặc bấm nút **Upload**).
    - Tạo từng mục trong thư mục `skills/` vào cột **Skills (+)**.
    - Điền dữ liệu thật vào các file trong `knowledge_templates/` rồi upload vào **Knowledge (+)**.
+   - Gắn **Tools (+)** và **Triggers (+)** theo hướng dẫn trong thư mục `tools/` & `triggers/` (đã sẵn sàng cho **S3 & S4**).
 3. Tạo **Orchestrator** (`00_orchestrator/`):
    - Dán `instructions.md`, thêm các `skills/`, bật **Memory = On**.
    - Vào **Connected agents (+)** gắn cả 5 Sub-agents vừa tạo.
@@ -72,3 +73,5 @@ flowchart TD
 ## 4. Lịch sử phiên bản (Releases / Tags)
 
 - `v0.1-scaffold`: Khởi tạo toàn bộ khung kiến trúc Orchestrator + 5 Sub-agents, 17 Skills và bộ Knowledge Templates mẫu.
+- `v0.2-automation-s3-s4`: Bổ sung tầng tự động hóa **Tools (Outlook Draft, Teams, MS Planner)** và **Triggers (Mail tiếng Nhật tự động + Nhắc báo cáo tuần chiều Thứ 6)** cho S3 & S4 kèm quy tắc xác nhận an toàn (Human-in-the-loop).
+
