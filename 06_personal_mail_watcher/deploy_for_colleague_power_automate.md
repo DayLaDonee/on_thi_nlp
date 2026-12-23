@@ -59,21 +59,18 @@ Sau đó thêm lần lượt **5 bước** bên dưới Trigger `Recurrence`:
 
 ### Bước 4 (Trong nhánh `True`): Gọi AI tóm tắt danh sách email sang Tiếng Việt
 
-Chọn **1 trong 2 phương án** tùy cái nào hiển thị sẵn trong Power Automate của DENSO:
+> **Khuyên dùng số 1 — `AI Builder → Run a prompt`** *(ổn định nhất và không bị lỗi `No items` hay kẹt quyền chia sẻ Agent khi gửi `Send a copy` cho đồng nghiệp)*:
+1. Trong nhánh **`True`**, bấm **`+`** → tìm **`Run a prompt`** *(connector `AI Builder`)*.
+2. Ở ô **`Prompt`**, chọn **`New custom prompt`**:
+   - Đặt tên: **`DENSO Mail Summary 24/7`**.
+   - Bấm **`Add content`** (hoặc gõ `/`) thêm 1 biến đầu vào kiểu `Text` tên **`EmailsJson`**.
+   - Copy toàn bộ nội dung file **`06_personal_mail_watcher/prompts/denso_mail_summary_prompt.md`** dán vào khung Prompt (thay dòng `[Chèn biến EmailsJson tại đây]` bằng thẻ biến **`EmailsJson`** vừa tạo) → bấm **Save**.
+3. Quay lại màn hình Flow, ở ô **`EmailsJson`** bên dưới `Run a prompt`, bấm tab `fx` (Expression) điền:
+   ```text
+   string(outputs('Send_an_HTTP_request')?['body']?['value'])
+   ```
 
-#### Phương án 4A (Khuyên dùng — dùng chung bộ não S3 + Glossary DENSO):
-- Trong nhánh **`True`**, bấm **`+`** → tìm **`Microsoft Copilot Studio`** → chọn **`Execute Agent and wait`** *(hoặc `Execute Copilot`)*.
-- **Agent:** Chọn **`DENSO-S3-Translation-Email`** *(đã Publish sẵn trên Copilot Studio)*.
-- **Message / Body:** Dán đoạn sau (chèn Dynamic Content `Body` từ Bước 2 vào cuối):
-  ```text
-  Đây là danh sách JSON các email mới chưa đọc trên toàn bộ hộp thư trong 30 phút qua. Hãy phân loại mức độ (🔴 KHẨN / 🟡 CẦN XỬ LÝ / 🟢 FYI), tóm tắt siêu ngắn gọn bằng Tiếng Việt (bám Glossary DENSO), nêu rõ Người gửi, Tiêu đề, 1-2 ý chính và Việc cần làm/Deadline. KHÔNG gọi tool tạo draft hay gửi Teams, chỉ trả về nội dung văn bản tóm tắt để tôi hiển thị:
-
-  @{outputs('Send_an_HTTP_request')?['body']?['value']}
-  ```
-
-#### Phương án 4B (Dự phòng nếu tenant chưa có `Execute Agent and wait` — 100% chạy độc lập trong Power Automate):
-- Trong nhánh **`True`**, bấm **`+`** → tìm **`AI Builder`** (hoặc **`Prompts`**) → chọn **`Create text with GPT using a prompt`** (hoặc **`Run a prompt`**).
-- Tạo 1 prompt tên `DENSO Mail Summary` với 1 input `EmailsJson` và nội dung hướng dẫn tóm tắt 3 mức độ `🔴 / 🟡 / 🟢` bằng tiếng Việt → truyền `outputs('Send_an_HTTP_request')?['body']?['value']` vào input `EmailsJson`.
+*(Ghi chú: Không nên dùng `Microsoft Copilot Studio → Execute Agent and wait` vì dropdown của action này không liệt kê các Agent tạo trên Microsoft Copilot harness mới.)*
 
 ### Bước 5 (Ngay dưới Bước 4 trong nhánh `True`): Nhắn thẳng vào Teams cá nhân của chủ Flow
 - Bấm **`+`** → tìm **`Microsoft Teams`** → chọn **`Post message in a chat or channel`**.
