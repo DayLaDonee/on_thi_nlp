@@ -49,9 +49,10 @@ flowchart TD
 | `00_orchestrator/` | **Parent Agent** — điều phối yêu cầu đến đúng Sub-agent |
 | `01_data_excel/` | **S1** — Công thức Excel, làm sạch dữ liệu, đọc KPI |
 | `02_it_helpdesk/` | **S2** — Hỗ trợ xử lý lỗi IT văn phòng & tạo nháp ticket |
-| `03_translation_email/` | **S3** — Dịch VI–JA–EN, email, tóm tắt + **Tools (Outlook Draft, Teams) & Trigger mail Nhật** |
-| `04_meeting_reporting/` | **S4** — Biên bản họp, Action Items, báo cáo tuần + **Tools (Planner, Teams, Outlook Draft) & Trigger chiều T6** |
+| `03_translation_email/` | **S3** — Dịch VI–JA–EN, email, tóm tắt + **Tools (Outlook Draft, Teams) — 100% End-User** |
+| `04_meeting_reporting/` | **S4** — Biên bản họp, Action Items, báo cáo tuần + **Tools (Planner, Teams, Outlook Draft) — 100% End-User** |
 | `05_kaizen_a3/` | **S5** — Phân tích 5W1H/PDCA, nháp báo cáo A3 & viết SOP văn phòng |
+| `06_personal_mail_watcher/` | **Standalone 24/7 (Cá nhân)** — Tự động theo dõi 2 thư mục `DMVN` + `Inbox`, tóm tắt tiếng Việt nhắn Teams (`Maker-provided credentials`, không gắn vào Orchestrator chung) |
 
 ---
 
@@ -62,11 +63,12 @@ flowchart TD
    - Copy `instructions.md` dán vào ô **Instructions** (hoặc bấm nút **Upload**).
    - Tạo từng mục trong thư mục `skills/` vào cột **Skills (+)**.
    - Điền dữ liệu thật vào các file trong `knowledge_templates/` rồi upload vào **Knowledge (+)**.
-   - Gắn **Tools (+)** và **Triggers (+)** theo hướng dẫn trong thư mục `tools/` & `triggers/` (đã sẵn sàng cho **S3 & S4**).
+   - Gắn **Tools (+)** theo hướng dẫn trong thư mục `tools/` (**100% `End user credentials`** cho S3 & S4).
 3. Tạo **Orchestrator** (`00_orchestrator/`):
    - Dán `instructions.md`, thêm các `skills/`, bật **Memory = On**.
    - Vào **Connected agents (+)** gắn cả 5 Sub-agents vừa tạo.
-4. Test trên tab **Preview**, sau đó bấm **Publish**.
+4. *(Tùy chọn cá nhân 24/7)* Tạo riêng agent **`S3-My-Mail-Watcher`** từ `06_personal_mail_watcher/` để tóm tắt email tự động từ thư mục `DMVN` + `Inbox`.
+5. Test trên tab **Preview**, sau đó bấm **Publish**.
 
 ---
 
@@ -75,4 +77,5 @@ flowchart TD
 - `v0.1-scaffold`: Khởi tạo toàn bộ khung kiến trúc Orchestrator + 5 Sub-agents, 17 Skills và bộ Knowledge Templates mẫu.
 - `v0.2-automation-s3-s4`: Bổ sung tầng tự động hóa **Tools (Outlook Draft, Teams, MS Planner)** và **Triggers** cho S3 & S4 kèm quy tắc xác nhận an toàn (Human-in-the-loop).
 - `v0.3-end-user-first`: Tuyệt đối hóa cho **End User** — gỡ bỏ `Triggers` chạy bằng tài khoản Maker trên bản dùng chung, ép 100% `Tools` dùng `End user credentials`.
+- `v0.4-personal-mail-watcher`: Tách riêng agent chạy ngầm 24/7 cá nhân **`S3-My-Mail-Watcher`** (`06_personal_mail_watcher/`) theo dõi đồng thời thư mục **`DMVN`** + **`Inbox`** và tự nhắn tóm tắt tiếng Việt vào Teams (`Maker-provided credentials`).
 
