@@ -12,7 +12,7 @@
 4. Đặt tên hiển thị (Name): `Notify Me on Teams`
 5. Dán mô tả (Description for AI):
    ```text
-   Gửi bản tóm tắt tiếng Việt của email mới nhận được từ thư mục DMVN hoặc Inbox vào khung chat Teams cá nhân của chủ hộp thư.
+   Gửi bản tóm tắt tiếng Việt của các email mới nhận được trên toàn bộ hộp thư Outlook (mọi thư mục) vào khung chat Teams cá nhân của chủ hộp thư.
    ```
 
 ---
@@ -24,7 +24,7 @@
 | **`Post as *`** | **`Custom`** | `Flow bot` |
 | **`Post in *`** | **`Custom`** | `Chat with Flow bot` |
 | **`Recipient *`** | **`Custom`** *(Cố định cứng!)* | **Điền thẳng email DENSO của chính bạn** (vd: `ten.cua.ban@denso.com`) để 100% không bao giờ gửi nhầm sang người khác |
-| **`Message *`** | **`Fill with AI`** | Bản tóm tắt email tiếng Việt theo đúng mẫu gồm: Mức độ khẩn, Thư mục (`DMVN`/`Inbox`), Người gửi, Tiêu đề, 2–3 ý chính và Việc cần làm / Deadline. |
+| **`Message *`** | **`Fill with AI`** | Bản tóm tắt gộp các email mới bằng tiếng Việt theo đúng mẫu gồm: Mức độ khẩn, Người gửi, Tiêu đề, 1–2 ý chính và Việc cần làm / Deadline. |
 
 ---
 
@@ -39,6 +39,6 @@ Nếu bạn muốn những mail **🔴 KHẨN** hoặc **🟡 CẦN XỬ LÝ** t
 
 ## 4. Cách kiểm thử nhanh trong 1 phút
 1. Bấm **`Publish`** agent `S3-My-Mail-Watcher`.
-2. Tự gửi 1 email test (bằng tiếng Nhật hoặc tiếng Việt) cho chính bạn, hoặc nhờ đồng nghiệp gửi 1 câu test rơi vào thư mục `DMVN`.
-3. Chờ **30–60 giây** → kiểm tra mục **Chat** trên Microsoft Teams (khung `Workflows` / `Flow bot`) sẽ thấy tin nhắn tóm tắt tự động hiện lên!
+2. Tự gửi 1 email test (bằng tiếng Nhật hoặc tiếng Việt) cho chính bạn (dù bị Outlook Rule chuyển vào bất kỳ thư mục nào).
+3. Chờ đến chu kỳ Trigger tiếp theo (hoặc bấm **Test trigger** trong Copilot Studio) → kiểm tra mục **Chat** trên Microsoft Teams (`Flow bot`) sẽ thấy tin nhắn tóm tắt gộp hiện lên!
 4. Nếu chưa thấy, vào tab **`Monitor`** trên Copilot Studio để xem log chạy chi tiết của Trigger.

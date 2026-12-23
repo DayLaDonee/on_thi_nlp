@@ -1,19 +1,17 @@
-# Checklist cấu hình: S3-My-Mail-Watcher (Chạy ngầm 24/7 cá nhân)
+# Checklist cấu hình: S3-My-Mail-Watcher (24/7 Quét Mọi Thư Mục — Không Hardcode Folder)
 
-> **Lưu ý kiến trúc:** Agent này chạy **độc lập hoàn toàn** cho hộp thư cá nhân của bạn — **KHÔNG gắn vào `Connected agents` của Orchestrator chung** để giữ hệ thống chung 100% `End user account`.
+> **Lưu ý kiến trúc:**
+> - **Không hardcode bất kỳ tên thư mục nào** (không cần `DMVN` hay tên folder tự tạo). Dù bạn có tạo bao nhiêu Outlook Rule chia thư sang 10 thư mục khác nhau, agent vẫn bắt được **100% email mới**.
+> - Agent này chạy **độc lập cho cá nhân** — **KHÔNG gắn vào `Connected agents` của Orchestrator chung** để giữ hệ thống chung 100% `End user account`.
 
 | Mục trên Copilot Studio | Giá trị thiết lập | Ghi chú quan trọng |
 | :--- | :--- | :--- |
 | **Agent Name** | `S3-My-Mail-Watcher` | Agent cá nhân chạy ngầm 24/7 |
-| **Description** | Trợ lý chạy ngầm 24/7 tự động theo dõi thư mục `DMVN` và `Inbox`, tóm tắt email mới sang tiếng Việt (bám Glossary DENSO) và nhắn báo ngay qua Microsoft Teams. | |
-| **Model** | `Auto` *(hoặc model nhanh/tiết kiệm quota vì chạy mỗi khi có mail)* | Nếu mail về nhiều, ưu tiên model tốc độ nhanh |
+| **Description** | Trợ lý chạy ngầm 24/7 tự động quét TOÀN BỘ hộp thư (mọi thư mục, miễn nhiễm Outlook Rule) mỗi 30 phút, tóm tắt email mới sang tiếng Việt và nhắn báo qua Teams. | |
+| **Model** | `Auto` *(ưu tiên model nhanh để tiết kiệm quota)* | |
 | **Instructions** | Copy từ `06_personal_mail_watcher/instructions.md` | |
-| **Triggers (+)** | Thêm **2 Triggers** trong `triggers/watch-dmvn-and-inbox.md` | Trigger 1: Folder **`DMVN`** • Trigger 2: Folder **`Inbox` / `Hộp thư`** |
-| **Skills (+)** | *(Không bắt buộc)* Có thể tái dùng `glossary-translate` và `doc-executive-summary` của S3 | Instructions đã bao trọn khung tóm tắt chuẩn |
-| **Tools (+)** | Gắn tool `Notify Me on Teams` trong `tools/teams-notify-me.md` *(+ tùy chọn `Create Personal Outlook Draft`)* | **BẮT BUỘC đặt `Authentication = Maker-provided credentials`** (tài khoản của bạn) để chạy ngầm khi tắt máy/tắt tab |
+| **Triggers (+)** | Thêm **1 Trigger duy nhất** trong `triggers/watch-all-folders-recurrence.md` | **`Recurrence`** — mỗi **30 phút** (không còn phụ thuộc tên folder) |
+| **Tools (+)** | Gắn 2 tool trong `tools/`:<br>1. `Poll All Folders Emails` (`Office 365 Outlook → Send an HTTP request`, `GET`)<br>2. `Notify Me on Teams` (`Microsoft Teams → Post message in a chat or channel`) | **BẮT BUỘC đặt `Authentication = Maker-provided credentials`** cho cả 2 tool vì chạy ngầm khi không có người chat |
 | **Knowledge (+)** | Upload `03_translation_email/knowledge_templates/denso_glossary_template.csv` | **Xóa `Search all websites`** |
 | **Connected agents** | **Để trống** | Không gắn chéo vào Orchestrator |
-| **Memory** | `Off` | Mỗi email mới được xử lý độc lập, sạch sẽ |
-
-## Lưu ý chia sẻ cho đồng nghiệp khác
-- Vì Event Trigger gắn chặt vào hộp thư Outlook của người tạo (Maker), nếu đồng nghiệp cũng muốn có bot tóm tắt mail 24/7 cho riêng họ, bạn chỉ cần hướng dẫn họ tạo bản sao riêng (hoặc import template) và đăng nhập bằng chính tài khoản Outlook của họ.
+| **Memory** | `Off` | |
