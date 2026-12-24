@@ -1,5 +1,9 @@
 # Triển khai Cách 1: Nhân Bản Bot Tóm Tắt Mail 24/7 Cho Đồng Nghiệp (30 Giây / Người)
 
+> **⚠️ Lưu ý chính sách DLP thực tế tại DENSO:**
+> - Flow này chạy **xanh lá 100%** tại môi trường **`AP-VN_KnowHow01`**, nhưng bị chặn DLP (`Default Environment Baseline Policy`: cấm ghép `Office 365 Users` với `Dataverse / Run a prompt`) nếu chạy ở **`DENSO (default)`**.
+> - **Phạm vi áp dụng:** Chỉ dùng cho nhân sự đã được IT cấp quyền vào **`AP-VN_KnowHow01`**. Với **toàn bộ nhân viên DENSO khác** (không cần quyền `KnowHow01`), hãy dùng **Phương án 2** — gắn Workflow `Read All Folders Emails` (`End user account`) vào **`DENSO-S3-Translation-Email`** và dùng trực tiếp trên Teams bằng 1 click (xem `03_translation_email/tools/outlook-read-all-folders.md`).
+
 > **Tại sao dùng Power Automate `Send a copy` thay vì Export/Import Agent trên Copilot Studio?**
 > 1. Trên cùng 1 môi trường (Environment) DENSO, import lại Solution của Copilot Studio sẽ **ghi đè bản gốc** thay vì tạo bản thứ 2.
 > 2. Với **`Send a copy` trên Power Automate**, bạn chỉ dựng **1 Flow mẫu duy nhất**, sau đó bấm 1 nút gửi cho bất kỳ đồng nghiệp nào (chị Tuyết, team QA, sếp...).

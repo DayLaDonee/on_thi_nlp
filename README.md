@@ -80,5 +80,6 @@ flowchart TD
 - `v0.3-end-user-first`: Tuyệt đối hóa cho **End User** — gỡ bỏ `Triggers` chạy bằng tài khoản Maker trên bản dùng chung, ép 100% `Tools` dùng `End user credentials`.
 - `v0.4-personal-mail-watcher`: Tách riêng agent chạy ngầm 24/7 cá nhân **`S3-My-Mail-Watcher`** (`06_personal_mail_watcher/`).
 - `v0.5-all-folders-mail`: Loại bỏ hoàn toàn hardcode tên thư mục (`DMVN`), dùng Graph `GET /v1.0/me/messages` (`Office 365 Outlook → Send an HTTP request`) quét **100% mọi thư mục** cho cả **S3 dùng chung (`End user account`)** và **Watcher 24/7 (`Recurrence` 30 phút)**. Thêm thư mục `00_LATEST_UPDATE/` tối ưu tra cứu trên `repomix`.
-- `v0.6-colleague-self-deploy`: Triển khai hoàn chỉnh **Cách 1 (1 người = 1 bản chạy ngầm 24/7 riêng)** bằng **Power Automate `Send a copy`** + `Get my profile (V2)` + `Execute Agent and wait` (gọi bộ não S3 chung) để phát cho đồng nghiệp cài trong 30 giây mà bảo mật tuyệt đối.
+- `v0.6-colleague-self-deploy`: Triển khai hoàn chỉnh **Cách 1 (1 người = 1 bản chạy ngầm 24/7 riêng)** bằng **Power Automate `Send a copy`** + `Get my profile (V2)` + `AI Builder Run a prompt` (chạy xanh lá tại `AP-VN_KnowHow01`).
+- `v0.7-s3-workflow-end-user`: Chuẩn hóa **Phương án 2 (phủ 100% toàn công ty không vướng DLP)** — gắn **Workflow 3 bước `Read All Folders Emails`** (`End user account`) trực tiếp vào **S3 dùng chung** + thêm **Starter Prompts 1-click** trên Teams cho Orchestrator.
 

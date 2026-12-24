@@ -1,41 +1,58 @@
-# Tool S3-3: Đọc & Tóm Tắt Email Toàn Hộp Thư — Mọi Thư Mục (`outlook-read-all-folders`)
+# Tool S3-3: Workflow Đọc Email Toàn Hộp Thư — Mọi Thư Mục (`Read All Folders Emails`)
 
-> **Mục tiêu (100% End-User, miễn nhiễm mọi Outlook Rule):**
-> Cho phép bất kỳ nhân viên DENSO nào gõ *"Tóm tắt giúp mình các email chưa đọc hôm nay"* (hoặc *"Kiểm tra xem có mail nào mới từ @jp.denso.com không"*), và S3 tự quét **TOÀN BỘ HỘP THƯ** của chính nhân viên đó — bất kể họ có tạo bao nhiêu thư mục riêng (`DMVN`, `Sếp Nhật`, `Dự án A`, `Khách hàng`...) hay Outlook Rule di chuyển thư đi đâu.
+> **Mục tiêu (100% End-User, triển khai được cho toàn công ty không vướng DLP):**
+> Gắn 1 **Workflow (Agent Flow)** 3 bước vào **`DENSO-S3-Translation-Email`** với **`Authentication = End user account`**.
+> Khi bất kỳ nhân viên nào mở Teams bấm nút **`📬 Tóm tắt email mới chưa đọc hôm nay`**, S3 tự quét **TOÀN BỘ hộp thư Outlook của chính nhân viên đó** (bao gồm `Inbox` và mọi thư mục tự tạo như `DMVN`, `Sếp Nhật`, `Dự án`...).
 
----
-
-## 1. Cách bấm nút gắn Tool trên Copilot Studio
-
-1. Mở agent **`DENSO-S3-Translation-Email`** → cột phải bấm **`Tools` (+)**.
-2. Tìm connector **`Office 365 Outlook`** → chọn action chuẩn **`Send an HTTP request`** *(Standard connector, không cần bản Premium)*.
-3. **Authentication (Bắt buộc):** Chọn **`End user account`** (tài khoản của chính người đang chat).
-4. Đặt tên hiển thị (Name): `Read All Folders Emails`
-5. Dán mô tả (Description for AI):
-   ```text
-   Đọc danh sách email mới hoặc chưa đọc trên TOÀN BỘ hộp thư Outlook của người dùng hiện tại (bao gồm Inbox và mọi thư mục con/thư mục do người dùng tự tạo bằng Outlook Rule). CHỈ dùng phương thức GET để đọc dữ liệu, tuyệt đối không sửa hay xóa email.
-   ```
+> **Tại sao phải tạo qua `Workflow` thay vì chọn trực tiếp ở `Connectors`?**
+> Trong giao diện Copilot Studio mới, action `Office 365 Outlook → Send an HTTP request` bị ẩn khỏi ô tìm kiếm nhanh ở `Connectors`, nhưng hiển thị đầy đủ 100% bên trong **Workflow Designer** (đã kiểm thử chạy thành công 597ms).
 
 ---
 
-## 2. Cấu hình từng ô Input (Inputs Mapping)
+## 1. Tạo Workflow 3 bước ngay trong `DENSO-S3-Translation-Email` (3 phút)
 
-| Tên tham số (Input) | Chế độ (`Fill with AI` / `Custom`) | Giá trị / Mô tả thiết lập |
-| :--- | :--- | :--- |
-| **`URI *`** | **`Fill with AI`** | Mô tả cho AI:<br>`Endpoint Microsoft Graph chỉ dùng để đọc email trên toàn hộp thư. Mặc định dùng: https://graph.microsoft.com/v1.0/me/messages?$filter=isRead eq false and isDraft eq false&$orderby=receivedDateTime desc&$top=10&$select=subject,from,receivedDateTime,bodyPreview,importance,isRead (Có thể đổi $top=5..15 hoặc lọc theo ngày receivedDateTime ge YYYY-MM-DDT00:00:00Z theo yêu cầu người dùng).` |
-| **`Method *`** | **`Custom`** *(Cố định cứng!)* | **`GET`** *(chỉ cho phép đọc, đảm bảo 100% an toàn không thể ghi/xóa)* |
-| **`Body`** | **`Custom`** | Để trống hoàn toàn |
-| **`Content-Type`** | **`Custom`** | `application/json` *(hoặc để trống)* |
+1. Mở agent **`DENSO-S3-Translation-Email`** (trong môi trường `AP-VN_KnowHow01`).
+2. Cột phải bấm **`Tools` (+)** → bấm nút **`+ Add`** (góc phải ô tìm kiếm) → chọn tạo **Workflow / Agent flow** mới.
+3. Góc trên bên trái, đổi tên `Untitled workflow` thành **`Read All Folders Emails`**.
+4. Dựng đúng **3 node** sau trên sơ đồ:
 
-> **Mẹo xử lý lỗi URI (nếu gặp khi test lần đầu):**
-> Nếu tab `Preview` báo lỗi `Invalid resource, Allowed values: me, users`, bạn chỉ cần bảo AI bỏ tiền tố `https://graph.microsoft.com/v1.0/` và dùng đường dẫn tương đối `me/messages?$filter=isRead eq false and isDraft eq false&$orderby=receivedDateTime desc&$top=10&$select=subject,from,receivedDateTime,bodyPreview,importance,isRead`.
+### Node 1 (có sẵn): `When an agent calls the flow`
+- Giữ nguyên mặc định (không cần thêm input để AI gọi nhanh, không bao giờ lỗi tham số).
+
+### Node 2: `Office 365 Outlook` → `Send an HTTP request`
+- Bấm **`+`** → chọn **`Connector`** → tìm **`Office 365 Outlook`** (**icon phong bì màu xanh dương**, KHÔNG chọn icon chữ O đỏ `Office 365 Users`) → chọn **`Send an HTTP request`**.
+- Đổi tên node (nếu muốn): `Get Unread All Folders`
+- Cấu hình đúng 3 ô:
+  - **`Method *`:** `GET`
+  - **`URI *`:**
+    ```text
+    https://graph.microsoft.com/v1.0/me/messages?$filter=isRead eq false and isDraft eq false&$orderby=receivedDateTime desc&$top=15&$select=subject,from,receivedDateTime,bodyPreview,importance
+    ```
+  - **`Body`:** **Để trống hoàn toàn** *(tuyệt đối không gõ `*Nothing` hay bất kỳ ký tự nào)*.
+
+### Node 3: `Respond to the agent`
+- Bấm vào node `Respond to the agent` → bấm **`+ Add an output`**.
+- Ô tên bên trái (`Text`): đổi thành **`EmailsJson`**.
+- Ô giá trị bên phải (`Enter a value...`): bấm biểu tượng **tia sét (`⚡`)** → chọn **`Body`** nằm dưới mục Node 2 (`Send an HTTP request` / `Get Unread All Folders`).
+- Đóng popup (`↘↙`) → bấm **Save** → bấm nút **`▶` (Test)** chạy thử xem cả 3 node xanh lá không → bấm **`Publish`**.
 
 ---
 
-## 3. Kiểm thử nhanh (Tab Preview)
-Gõ thử trên **`DENSO-S3-Translation-Email`** (hoặc qua **Orchestrator**):
-> *"Tóm tắt giúp mình 5 email chưa đọc mới nhất trong toàn bộ hộp thư Outlook (kể cả thư đã bị Rule chuyển vào thư mục riêng)."*
+## 2. Gắn Auth **`End user account`** (BẮT BUỘC cho toàn công ty!)
 
-**Kết quả đúng:**
-1. Lần đầu chạy, hệ thống hỏi bấm **Allow / Connect** bằng tài khoản Outlook của chính người đang chat.
-2. S3 gọi `GET .../me/messages` → đọc được cả thư ở `Inbox` lẫn thư đã bị Rule chuyển vào `DMVN` hay bất kỳ thư mục nào khác → xuất bảng tóm tắt tiếng Việt phân loại mức độ khẩn.
+1. Bấm tên **`DENSO-S3-Translation-Email`** ở góc trên trái để quay về màn hình Build của Agent.
+2. Ở cột phải mục **`Tools`**, bấm vào **`Read All Folders Emails`** vừa tạo:
+   - **Authentication (Cực kỳ quan trọng):** Kiểm tra đang chọn **`End user account`** (*Each user signs in with their own account*) — **TUYỆT ĐỐI KHÔNG chọn `Shared account`** để đảm bảo mỗi nhân viên chỉ đọc được Outlook của chính họ!
+   - **Description for AI:**
+     ```text
+     Đọc tối đa 15 email mới chưa đọc trên TOÀN BỘ hộp thư Outlook của chính người dùng đang chat (bao gồm Inbox và mọi thư mục tự tạo bởi Outlook Rule). Chỉ đọc (GET), gọi ngay khi người dùng yêu cầu kiểm tra hoặc tóm tắt hộp thư.
+     ```
+3. Bấm **`Done`** → kiểm tra nút **`Review`** không còn lỗi đỏ → bấm **`Publish`** cho cả **S3** và **Orchestrator**!
+
+---
+
+## 3. Trải nghiệm của End User trên Microsoft Teams (0 cần quyền vào `AP-VN_KnowHow01`)
+1. End User mở bot **`DENSO Office AI`** trên Microsoft Teams.
+2. Bấm 1 click vào nút gợi ý **`📬 Tóm tắt email mới chưa đọc hôm nay`**.
+3. **Lần đầu duy nhất:** Teams hiện thẻ nhỏ yêu cầu bấm **`Allow / Connect`** xác nhận quyền đọc Outlook bằng tài khoản DENSO của chính họ.
+4. Ngay sau đó, S3 quét sạch mọi thư mục (kể cả thư mục có Rule như `DMVN`), phân loại `🔴 KHẨN / 🟡 CẦN XỬ LÝ / 🟢 FYI`, tóm tắt tiếng Việt bám Glossary DENSO và hỏi xem có muốn soạn nháp trả lời lưu vào `Drafts` không!
