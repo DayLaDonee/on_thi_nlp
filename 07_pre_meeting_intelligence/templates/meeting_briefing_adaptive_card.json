@@ -1,0 +1,47 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "⏰ DENSO PRE-MEETING BRIEFING (15 PHÚT NỮA)",
+          "weight": "Bolder",
+          "size": "Medium",
+          "color": "Accent",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "@{triggerOutputs()?['body/subject']}",
+          "weight": "Bolder",
+          "size": "Large",
+          "wrap": true
+        }
+      ]
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Chủ trì:",
+          "value": "@{triggerOutputs()?['body/organizer']}"
+        },
+        {
+          "title": "Bắt đầu:",
+          "value": "@{triggerOutputs()?['body/start']}"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "@{outputs('Run_a_prompt')?['body/responsev2/predictionOutput/text']}",
+      "wrap": true,
+      "separator": true
+    }
+  ]
+}

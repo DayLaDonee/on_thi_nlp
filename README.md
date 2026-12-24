@@ -47,29 +47,24 @@ flowchart TD
 | `00_LATEST_UPDATE/` | **Bảng theo dõi cập nhật mới nhất** *(nằm đầu danh sách khi crawl bằng `repomix` để biết chính xác file nào vừa đổi)* |
 | `docs/copilot_studio_setup_guide.md` | Hướng dẫn từng bước bấm nút tạo agent trên giao diện Copilot Studio |
 | `docs/git_versioning_guide.md` | Hướng dẫn lưu phiên bản, tạo tag, so sánh và khôi phục bản cũ (rollback) |
+| `docs/HANDOVER_FOR_SUCCESSOR.md` | **Tài liệu bàn giao cho người kế nhiệm** *(Sơ đồ 3 tầng, lưu ý DLP, checklist xin quyền IT & nhân rộng)* |
 | `00_orchestrator/` | **Parent Agent** — điều phối yêu cầu đến đúng Sub-agent |
 | `01_data_excel/` | **S1** — Công thức Excel, làm sạch dữ liệu, đọc KPI |
 | `02_it_helpdesk/` | **S2** — Hỗ trợ xử lý lỗi IT văn phòng & tạo nháp ticket |
 | `03_translation_email/` | **S3** — Dịch VI–JA–EN, email, tóm tắt + **Đọc toàn hộp thư (mọi thư mục), Outlook Draft, Teams — 100% End-User** |
 | `04_meeting_reporting/` | **S4** — Biên bản họp, Action Items, báo cáo tuần + **Tools (Planner, Teams, Outlook Draft) — 100% End-User** |
 | `05_kaizen_a3/` | **S5** — Phân tích 5W1H/PDCA, nháp báo cáo A3 & viết SOP văn phòng |
-| `06_personal_mail_watcher/` | **Standalone 24/7 (Cá nhân & Nhân bản cho đồng nghiệp)** — Quét định kỳ 30 phút **TOÀN BỘ hộp thư (mọi thư mục)** + hướng dẫn nhân bản cho đồng nghiệp trong 30 giây bằng **Power Automate `Send a copy`** |
+| `06_personal_mail_watcher/` | **Tầng 2 — Autonomous Mail Watcher 24/7** — Quét định kỳ 30 phút **TOÀN BỘ hộp thư (mọi thư mục)** + nhân bản bằng **Power Automate `Send a copy`** |
+| `07_pre_meeting_intelligence/` | **Tầng 3 — Pre-Meeting Intelligence Engine** — Tự động ping Teams trước 15 phút với **3 nhánh song song** (Lịch họp + 5 Email liên quan + Planner Tasks → AI Briefing) |
 
 ---
 
 ## 3. Quy trình triển khai nhanh
 
-1. Đọc [Hướng dẫn bấm nút trên Copilot Studio](docs/copilot_studio_setup_guide.md).
-2. Tạo trước 5 Sub-agents (`01_data_excel` → `05_kaizen_a3`):
-   - Copy `instructions.md` dán vào ô **Instructions** (hoặc bấm nút **Upload**).
-   - Tạo từng mục trong thư mục `skills/` vào cột **Skills (+)**.
-   - Điền dữ liệu thật vào các file trong `knowledge_templates/` rồi upload vào **Knowledge (+)**.
-   - Gắn **Tools (+)** theo hướng dẫn trong thư mục `tools/` (**100% `End user account`** cho S3 & S4).
-3. Tạo **Orchestrator** (`00_orchestrator/`):
-   - Dán `instructions.md`, thêm các `skills/`, bật **Memory = On**.
-   - Vào **Connected agents (+)** gắn cả 5 Sub-agents vừa tạo.
-4. *(Tùy chọn 24/7 cá nhân / phát cho đồng nghiệp)* Dùng `06_personal_mail_watcher/deploy_for_colleague_power_automate.md` để tạo Flow mẫu và bấm **`Send a copy`** cho đồng nghiệp tự kết nối tài khoản riêng trong 30 giây.
-5. Test trên tab **Preview**, sau đó bấm **Publish**.
+1. Đọc [Hướng dẫn bấm nút trên Copilot Studio](docs/copilot_studio_setup_guide.md) và [Tài liệu bàn giao](docs/HANDOVER_FOR_SUCCESSOR.md).
+2. Tạo trước 5 Sub-agents (`01_data_excel` → `05_kaizen_a3`) và gắn **Tools (+)** (**100% `End user account`** cho S3 & S4).
+3. Tạo **Orchestrator** (`00_orchestrator/`), gắn đủ 5 Sub-agents, bật **Memory = On**, thêm 4 **Starter Prompts 1-click** rồi **Publish** lên Teams.
+4. *(Tầng 2 & Tầng 3 — Chạy ngầm 24/7 tại `AP-VN_KnowHow01`)* Dựng 2 Flow mẫu từ `06_personal_mail_watcher/` và `07_pre_meeting_intelligence/` → dùng **`Send a copy`** phát cho đồng nghiệp.
 
 ---
 
@@ -82,4 +77,5 @@ flowchart TD
 - `v0.5-all-folders-mail`: Loại bỏ hoàn toàn hardcode tên thư mục (`DMVN`), dùng Graph `GET /v1.0/me/messages` (`Office 365 Outlook → Send an HTTP request`) quét **100% mọi thư mục** cho cả **S3 dùng chung (`End user account`)** và **Watcher 24/7 (`Recurrence` 30 phút)**. Thêm thư mục `00_LATEST_UPDATE/` tối ưu tra cứu trên `repomix`.
 - `v0.6-colleague-self-deploy`: Triển khai hoàn chỉnh **Cách 1 (1 người = 1 bản chạy ngầm 24/7 riêng)** bằng **Power Automate `Send a copy`** + `Get my profile (V2)` + `AI Builder Run a prompt` (chạy xanh lá tại `AP-VN_KnowHow01`).
 - `v0.7-s3-workflow-end-user`: Chuẩn hóa **Phương án 2 (phủ 100% toàn công ty không vướng DLP)** — gắn **Workflow 3 bước `Read All Folders Emails`** (`End user account`) trực tiếp vào **S3 dùng chung** + thêm **Starter Prompts 1-click** trên Teams cho Orchestrator.
+- `v1.0-enterprise-architecture`: Hoàn thiện **Kiến trúc 3 Tầng Enterprise** — bổ sung **Tầng 3: Pre-Meeting Intelligence Engine** (`07_pre_meeting_intelligence/`, 3 nhánh song song hợp nhất Lịch + Email + Planner → AI Briefing ping Teams trước 15 phút) và **Tài liệu Bàn Giao (`docs/HANDOVER_FOR_SUCCESSOR.md`)**.
 
