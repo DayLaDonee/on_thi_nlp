@@ -1,6 +1,6 @@
-# Kiến trúc Hệ thống: DENSO Pre-Meeting Intelligence Engine (Auto-Ping Teams trước 15 phút)
+# Kiến trúc Hệ thống: DENSO Pre-Meeting Intelligence Engine (Auto-Ping Teams trước 5 phút)
 
-> **Mục tiêu:** Xây dựng một **hệ thống tự động hóa đa nguồn (Multi-Source Context Fusion)** trên Power Automate (`AP-VN_KnowHow01`). Trước mỗi cuộc họp **15 phút**, hệ thống tự thức dậy, chạy **3 nhánh song song** để gom toàn bộ ngữ cảnh (Lịch họp + 5 Email liên quan trên mọi thư mục + Task đang mở trên Planner), đưa qua **AI Briefing Engine** phân tích, rồi bắn thẳng **Thẻ Briefing chuyên nghiệp** vào Microsoft Teams của người dùng!
+> **Mục tiêu:** Xây dựng một **hệ thống tự động hóa đa nguồn (Multi-Source Context Fusion)** trên Power Automate (`AP-VN_KnowHow01`). Trước mỗi cuộc họp **5 phút**, hệ thống tự thức dậy, **lọc bỏ lịch bị hủy (`Đã hủy:` / `Canceled:` / `isCancelled`)**, chạy **3 nhánh song song** để gom toàn bộ ngữ cảnh (Lịch họp + 5 Email liên quan trên mọi thư mục + Task đang mở trên Planner), đưa qua **AI Briefing Engine** phân tích, rồi bắn thẳng **Thẻ Briefing chuyên nghiệp** vào Microsoft Teams của người dùng!
 
 ---
 
@@ -8,9 +8,11 @@
 
 ```mermaid
 flowchart TD
-    T["⏰ Trigger: Office 365 Outlook\nWhen an upcoming event is starting soon (V3)\n(Trước giờ họp 15 phút)"] --> B1
-    T --> B2
-    T --> B3
+    T["⏰ Trigger: Office 365 Outlook\nWhen an upcoming event is starting soon (V3)\n(Trước giờ họp 5 phút)"] --> Guard{"🛡️ Condition: Lọc lịch hợp lệ\nisCancelled = false &\nKhông bắt đầu bằng 'Đã hủy:' / 'Canceled:'"}
+    Guard -- "Đã hủy / Free" --> Stop["⏭️ Dừng im lặng"]
+    Guard -- "Hợp lệ" --> B1
+    Guard -- "Hợp lệ" --> B2
+    Guard -- "Hợp lệ" --> B3
 
     subgraph Parallel["3 Nhánh Thu Thập Ngữ Cảnh Song Song (Parallel Branches)"]
         B1["👤 Nhánh 1: Identity\nOffice 365 Users\nGet my profile (V2)"]
@@ -22,7 +24,7 @@ flowchart TD
     B2 --> AI
     B3 --> AI
 
-    AI --> Teams["💬 Delivery: Microsoft Teams\nPost message / Adaptive Card in a chat\n(Ping trực tiếp trước 15 phút kèm Link họp)"]
+    AI --> Teams["💬 Delivery: Microsoft Teams\nPost message / Adaptive Card in a chat\n(Ping trực tiếp trước 5 phút kèm Link họp)"]
 ```
 
 ---
@@ -33,7 +35,14 @@ Truy cập **https://make.powerautomate.com** (chọn đúng môi trường **`A
 - **Flow name:** `DENSO - Pre-Meeting Intelligence Engine (Template)`
 - **Trigger:** Tìm và chọn **`When an upcoming event is starting soon (V3)`** (`Office 365 Outlook`).
   - `Calendar id`: **`Calendar`**
-  - `Look-Ahead Time (Minutes)`: **`15`** *(báo trước 15 phút)*.
+  - `Look-Ahead Time (Minutes)`: **`5`** *(báo trước 5 phút)*.
+
+### Bước Chặn Lịch Bị Hủy (Ngay dưới Trigger — trước khi rẽ 3 nhánh)
+- Thêm **`Condition`** (chọn `And`) với 3 dòng điều kiện (dùng tab **`fx`** cho ô bên trái):
+  1. `equals(triggerOutputs()?['body/isCancelled'], false)` `is equal to` `true`
+  2. `startsWith(toLower(coalesce(triggerOutputs()?['body/subject'], '')), 'đã hủy')` `is equal to` `false`
+  3. `startsWith(toLower(coalesce(triggerOutputs()?['body/subject'], '')), 'canceled')` `is equal to` `false`
+- *(Chỉ dựng 3 nhánh song song bên trong nhánh **`True`**; nhánh **`False`** để trống để tự bỏ qua mọi lịch đã hủy!)*
 
 ---
 

@@ -25,9 +25,15 @@ flowchart TD
     end
 
     subgraph L3["TẦNG 3: CHẠY NGẦM 24/7 — PRE-MEETING INTELLIGENCE ENGINE (Đa nhánh)"]
-        P1["⏰ Event starting soon (15 phút)"] --> P2["3 Nhánh song song:\nLịch họp + 5 Email liên quan + Planner Tasks"]
+        P1["⏰ Event starting soon (5 phút)\n+ Lọc bỏ lịch bị hủy"] --> P2["3 Nhánh song song:\nLịch họp + 5 Email liên quan + Planner Tasks"]
         P2 --> P3["🧠 AI Builder: Run a prompt\n(Hợp nhất đa nguồn -> Briefing 20s)"]
-        P3 --> P4["💬 Ping Teams / Adaptive Card trước giờ họp"]
+        P3 --> P4["💬 Ping Teams / Adaptive Card trước 5 phút"]
+    end
+
+    subgraph L4["TẦNG 4: TEAM CALENDAR RADAR (1 Bot dùng Shared Calendar phục vụ cả nhóm)"]
+        C1["⏰ Recurrence 5p (T2–T6) + 08:00 sáng"] --> C2["POST /me/calendar/getSchedule\n(Đọc lịch share cả nhóm + phòng họp)"]
+        C2 --> C3["🛡️ Bộ lọc phân cấp & bảo mật:\n• Tắt ping nếu nghỉ phép (OOF/AL)\n• Ẩn lịch nghỉ Manager khỏi cấp dưới\n• Bỏ lịch bị hủy • CẤM báo ngược lịch cá nhân"]
+        C3 --> C4["💬 Ping riêng đúng chủ lịch trước 5 phút\n+ Bản tin phòng họp 08:00"]
     end
 ```
 

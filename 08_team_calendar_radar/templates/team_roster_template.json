@@ -1,0 +1,35 @@
+{
+  "hierarchy_rules": {
+    "hide_manager_leave_from_subordinates": true,
+    "supervisor_leave_normal": true,
+    "mute_5min_ping_when_on_leave": true,
+    "no_reverse_or_cross_user_notification": true
+  },
+  "members": [
+    {
+      "name": "Le Si Hong Tan",
+      "email": "le.si.hong.tan.a7r@ap.denso.com",
+      "role": "Manager"
+    },
+    {
+      "name": "Nguyen Thi Phuong Thao",
+      "email": "nguyen.thi.phuong.thao.a9j@ap.denso.com",
+      "role": "Supervisor"
+    },
+    {
+      "name": "Do Thi Tuyet",
+      "email": "do.thi.tuyet.a6k@ap.denso.com",
+      "role": "Staff"
+    },
+    {
+      "name": "Nguyen Thi Quy",
+      "email": "nguyen.thi.quy.a0u@ap.denso.com",
+      "role": "Staff"
+    }
+  ],
+  "shared_rooms": [
+    "AP_DMVN_Meeting_Room_3@ap.denso.com",
+    "AP_DMVN_Meeting_Room_4@ap.denso.com",
+    "AP_DMVN_Meeting_Room_5@ap.denso.com"
+  ]
+}
